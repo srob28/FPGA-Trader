@@ -41,22 +41,7 @@ Once the board is programmed and connected to the network, the system is designe
 - **FPGA logic** — The hardware tracks YES and NO bids, measures buying activity, and decides whether to simulate a trade.
 - **Python dashboard** — Your PC displays both bids, records simulated trades, and tracks profit or loss as markets settle.
 
-### How the parser and decoder work
 
-1. **Assemble the message.** The MicroBlaze processor joins WebSocket fragments in `ws.h` and handles JSON messages such as subscription confirmations. For live binary data, `sbe.h` checks the Simple Binary Encoding (SBE) header, message length and market ticker. The firmware also checks the sequence of book updates.
-2. **Send the fields to the FPGA.** The firmware sends the event type, timing and selected bytes over a 32-bit GPIO connection. A first-in, first-out buffer releases the bytes in order as the hardware becomes ready. `quote_rx.v` selects the binary decoder or the JSON parser.
-3. **Decode binary data.** In `data_decoder.sv`, a state machine counts incoming bytes and uses a shift register to assemble numbers, least significant byte first. It reads prices in $0.0001 units and quantities in hundredths of a contract.
-
-   | Event | What the decoder reads | What changes |
-   |---|---|---|
-   | Snapshot | YES levels followed by NO levels, each with a 2-byte price and an 8-byte quantity | Rebuilds both sides of the order book. |
-   | Delta | 2-byte price, 8-byte signed quantity change and 1-byte side | Adds or removes quantity at one bid price. A zero balance removes the level. |
-   | Trade | 8-byte quantity, then skips the timestamp and price to read the final side byte | Adds executed volume to the side the buyer took. |
-
-4. **Parse JSON in development mode.** `json_parser.sv` tracks quotes and brackets to identify fields such as `price_dollars`, `delta_fp` and `side`. `decimal_converter.sv` converts decimal text into integers. Binary messages already contain integers. The parser still stores event time and time remaining in both modes.
-5. **Confirm the update.** Once the record is complete, `orderbook_manager.sv` applies it. The FPGA advances an event counter so the firmware knows it can reuse the message buffer.
-
-**Example.** A YES delta with price `2300` and quantity change `-500` removes five contracts at 23¢. Only a separate trade message counts toward buying volume.
 
 ## How to Run the Project in Vivado and on the Nexys Board
 
@@ -247,6 +232,114 @@ In the chart title, **NO rebalancing** means adjusting the number of NO contract
 The Python results depended on an idealized schedule for each 15-minute BTC market. The 10-second window and 240-second interval put the regular checks at **0:10, 4:10, 8:10 and 12:10** after opening. Changing those times changes which trades and prices the model sees. To avoid relying on repeated adjustments at those specific times, the FPGA strategy makes one decision per market.
 
 Around minute 10, the FPGA checks 30 seconds of executed trades. If at least 100 contracts traded and one side accounted for at least 65% of buying volume, it considers the **opposite side**. For example, 70 YES and 30 NO contracts trigger a NO signal. If price, liquidity and budget checks pass, the system simulates buying up to 10 contracts and holds them until settlement. Otherwise, it skips the market.
+
+### Hardware Block Design and Vitis Networking
+
+We split the system between a processor and custom FPGA logic. A MicroBlaze soft
+processor handles networking and encryption in C, while our SystemVerilog
+decodes the market data and makes the trading decisions.
+
+#### Block design
+
+We built the hardware platform in Vivado's block design tool. The MicroBlaze runs
+at 100 MHz and connects to the other blocks through an AXI SmartConnect.
+
+| Block | Role |
+|---|---|
+| MicroBlaze | Runs the C program, with 16 KB instruction and data caches |
+| MIG 7 Series | Connects the processor to the board's 128 MB of DDR2 memory |
+| AXI Ethernet Lite | Sends and receives Ethernet frames |
+| `rmii_phy_if` | Converts between MII and RMII for the board's Ethernet chip |
+| AXI UART Lite | Communicates with the PC over USB at 115200 baud |
+| AXI Timer | Provides timing for the network code |
+| AXI Interrupt Controller | Combines the UART, Ethernet and timer interrupts |
+| AXI GPIO | Connects the processor to our SystemVerilog |
+| `quote_rx` | Top module for our decoder, order book, trading logic and display |
+
+We used DDR2 because the networking code and its buffers need far more space than
+the processor's 64 KB of local memory. The WebSocket buffer alone is about 1 MB.
+
+The Clocking Wizard creates four clocks from the board's 100 MHz input:
+
+| Clock | Used by |
+|---|---|
+| 100 MHz | MicroBlaze, AXI peripherals and our trading logic |
+| 50 MHz | RMII converter |
+| 50 MHz, shifted by about -60 degrees | Ethernet chip |
+| 200 MHz | Memory controller |
+
+#### Ethernet connection
+
+AXI Ethernet Lite uses MII, which moves 4 bits at a time at 25 MHz. The Ethernet
+chip on the Nexys board uses RMII, which moves 2 bits at a time at 50 MHz. Both
+carry 100 Mb/s, but they cannot be connected directly.
+
+We placed
+[`rmii_phy_if.v` by WangXuan95](https://github.com/WangXuan95/FPGA-RMII-SMII)
+between them. We did not change its Verilog. We added it to the block design,
+set it to 100 Mb/s, supplied its clock, and wrote the pin and timing constraints
+in `board_pins.xdc`.
+
+#### Vitis network program
+
+The C program runs without an operating system. It started from AMD's lwIP echo
+server example and was expanded into a Kalshi client. One main loop checks for
+Ethernet packets, updates the TCP timers, reads the USB connection and advances
+the Kalshi connection.
+
+The connection goes through these stages:
+
+1. **Network setup:** lwIP gets an IP address with DHCP and finds Kalshi's server
+   with DNS.
+2. **TLS:** Mbed TLS opens an encrypted TLS 1.2 connection and verifies Kalshi's
+   certificate. The PC supplies random data and the current time, since the board
+   does not have a reliable source for either.
+3. **Signing:** The PC signs the login request and sends the signature over USB.
+   The private key stays on the PC.
+4. **WebSocket upgrade:** The board sends an HTTP request and checks for status
+   101 and the correct accept key.
+5. **Streaming:** The board subscribes to order book updates every 100 ms and to
+   trades in real time.
+
+The program joins message fragments and checks each market message's length,
+ticker and sequence number. A missing order book update would make the book wrong,
+so a sequence gap causes a reconnect and a new snapshot. Repeated connection
+failures wait longer each time, up to 60 seconds.
+
+#### Connecting the C program to the FPGA
+
+The program sends each message through a 32-bit AXI GPIO output. A second 32-bit
+channel returns the FPGA's status.
+
+| Bits | Purpose |
+|---|---|
+| 31 | Flips with every new word |
+| 30 | Shows that the trade feed is ready, on the final word |
+| 29:26 | Command: message bytes, timestamp, time remaining, event type or finish |
+| 25:0 | Data, with up to three message bytes per word |
+
+GPIO holds its last value, so the FPGA could not tell when the same word was sent
+twice. Flipping bit 31 each time solves this.
+
+The words enter a 128-word FIFO. Before sending a group of up to 16 words, the
+program checks that the FIFO has room. After the final word, it waits for the
+FPGA's event counter to increase before sending the next message. If the FPGA
+reports an error, the program stops instead of continuing with bad data. At this
+point the message is still only a stream of raw bytes, so the next step is for
+the FPGA's parser and decoder to turn those bytes into prices, quantities and
+trades.
+
+### Decoder Module
+
+1. **Assemble the message.** The MicroBlaze processor joins WebSocket fragments in `ws.h` and handles JSON messages such as subscription confirmations. For live binary data, `sbe.h` checks the Simple Binary Encoding (SBE) header, message length and market ticker. The firmware also checks the sequence of book updates.
+2. **Send the fields to the FPGA.** The firmware sends the event type, timing and selected bytes over a 32-bit GPIO connection. A first-in, first-out buffer releases the bytes in order as the hardware becomes ready. `quote_rx.v` selects the binary decoder or the JSON parser.
+3. **Decode binary data.** In `data_decoder.sv`, a state machine counts incoming bytes and uses a shift register to assemble numbers, least significant byte first. It reads prices in $0.0001 units and quantities in hundredths of a contract.
+
+   | Event | What the decoder reads | What changes |
+   |---|---|---|
+   | Snapshot | YES levels followed by NO levels, each with a 2-byte price and an 8-byte quantity | Rebuilds both sides of the order book. |
+   | Delta | 2-byte price, 8-byte signed quantity change and 1-byte side | Adds or removes quantity at one bid price. A zero balance removes the level. |
+   | Trade | 8-byte quantity, then skips the timestamp and price to read the final side byte | Adds executed volume to the side the buyer took. |
 
 ### Trading Modules
 
