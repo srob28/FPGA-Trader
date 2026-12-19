@@ -1,3 +1,4 @@
+# CPE 487 Final Project: FPGA Trader
 ## Project Overview
 For our final project, we wanted to explore how FPGAs could be used in financial trading. Our goal was to develop a system that receives market data, analyzes buying activity, and makes trading decisions using hardware logic instead of relying entirely on software.
 
