@@ -207,6 +207,11 @@ set_property -dict {PACKAGE_PIN T10 IOSTANDARD LVCMOS33} [get_ports {seg_cat[0]}
 
 ## Modifications
 
+This project did not start from a class lab. We combined our own design with the
+outside code and libraries credited below. Our main additions are the Kalshi
+client, the connection between the processor and FPGA, the market data decoder,
+the order book, the trading logic, the price display and the Python dashboard.
+
 ### From Python backtesting to the reverse strategy
 
 #### Short rebalancing in Python
