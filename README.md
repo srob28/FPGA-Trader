@@ -1,5 +1,9 @@
-# FPGA Trader
-FPGA Trader follows Kalshi's 15-minute Bitcoin Markets and simulates trades on a Nexys 4 DDR board. **It never places real orders**.
+## Project Overview
+For our final project, we wanted to explore how FPGAs could be used in financial trading. Our goal was to develop a system that receives market data, analyzes buying activity, and makes trading decisions using hardware logic instead of relying entirely on software.
+
+We decided to focus on Kalshi's 15-minute Bitcoin markets. These markets have two contracts, YES and NO, which represent opposite outcomes. Our system monitors the prices and trading activity of both contracts and looks for opportunities to enter a position using a market rebalancing strategy.
+
+We used SystemVerilog for the trading logic, C for the embedded networking application, and Python for the trading dashboard and simulated account. The project uses paper trading, meaning that all trades are simulated and no real money is used.
 
 ## Main parts
 - **Market data client** — The MicroBlaze processor runs C code that receives live prices and trades over Ethernet.
