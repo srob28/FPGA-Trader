@@ -1,34 +1,26 @@
 # FPGA Trader
+FPGA Trader follows Kalshi's 15-minute Bitcoin Markets and simulates trades on a Nexys 4 DDR board. **It never places real orders**.
 
-## Project Description
+## Main parts
+- **Market data client** — The MicroBlaze processor runs C code that receives live prices and trades over Ethernet.
+- **FPGA logic** — The hardware tracks YES and NO bids, measures buying activity, and decides whether to simulate a trade.
+- **Python dashboard** — Your PC displays both bids, records simulated trades, and tracks profit or loss as markets settle.
+## Download and try the dashboard
+1. Download the FPGA Trader ZIP and choose **Extract All**. Keep `FPGA_Trader` and `stream_check` together.
+2. Install Python 3 with Tkinter. Open PowerShell in the extracted folder that contains both folders.
+3. Run the command below. A chart labeled **DEMO** will open with simulated prices. No board or API key is needed.
 
-FPGA Trader is a live market-data and **paper-trading** system on a Nexys 4 DDR
-board. It connects to Kalshi over Ethernet and follows the current 15-minute
-Bitcoin YES/NO market. Custom SystemVerilog hardware decodes the data, maintains
-the order book and runs the trading strategy. All trades are simulated. No real
-orders are ever sent.
+   ```powershell
+   python .\FPGA_Trader\vitis_workspace\market_data_client\src\paper_plot.py --demo
+   ```
 
-### Expected Behavior
+## From Python backtesting to the reverse strategy
+### Short rebalancing in Python
 
-1. **Connect.** The board gets an IP address and opens a secure TLS WebSocket
-   connection to Kalshi. A Python script on the PC finds the current market and
-   signs the login request, so the private key never leaves the PC.
-2. **Process the data.** The MicroBlaze processor handles networking and
-   encryption, then passes each market event to the FPGA logic. The hardware
-   decodes it and updates the YES and NO order books.
-3. **Display prices.** The 7-segment display shows the best YES and NO bids in
-   dollars, for example `Y0.43 n0.55`. It shows dashes when the order book is not
-   valid.
-4. **Make one decision.** The strategy measures trading volume for 30 seconds,
-   ending just before minute ten of the 15-minute market. It considers buying the
-   opposite side if at least 100 contracts traded and at least 65% were bought on
-   one side. It also checks price, spread and available quantity, and skips the
-   market if any check fails.
-5. **Simulate the trade.** A trade buys up to 10 contracts and costs at most $10
-   including estimated fees. It is held until the market settles.
-6. **Show the results.** A live chart on the PC shows both bids, time remaining,
-   cash, position, and profit or loss. Trades are saved in a local database with a
-   simulated $1,000 starting balance.
-7. **Start the next market.** When a market ends, the system moves to the next one.
+Python replayed 96 consecutive 15-minute BTC markets from October 25, 2026 (UTC), using [Kalshi Eye’s historical order book sample on Hugging Face](https://huggingface.co/datasets/KalshiEye/kalshi-order-book-sample). It rebuilt YES and NO bids from timestamped snapshots and updates, checked them against recorded quotes and used settlement results only to calculate payouts.
 
-Lets Put a pic here or the board and terminal
+The original strategy took a short position on YES by buying NO contracts. Every 240 seconds, Python compared the top three bid levels on each side and the last 10 seconds of trades. It bought or sold NO as buying pressure changed and tried to close the position in the final 30 seconds.
+
+### Python retest results for short rebalancing
+
+Each market started with $1,000 and a 1,000-contract cap. Python simulated a 100 ms delay before checking how many contracts were available, allowed partial fills, and deducted estimated fees.
