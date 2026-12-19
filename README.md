@@ -245,7 +245,7 @@ We built the hardware platform in Vivado's block design tool. The MicroBlaze run
 at 100 MHz and connects to the other blocks through an AXI SmartConnect.
 
 <p align="center">
-  <img src="images/Hardware%20Diagram.png" width="90%" alt="Hardware block diagram of the FPGA Trader system">
+  <img src="images/Hardware Diagram New.png" width="90%" alt="Hardware block diagram of the FPGA Trader system">
 </p>
 
 | Block | Role |
