@@ -184,4 +184,3 @@ Since our strategy holds contracts until expiration, the final realized profit o
 
 By tracking both trading costs and market performance, we can evaluate whether our strategy is profitable rather than simply counting how many trades were successful.
 
-Press **Q** in PowerShell to stop. The simulated account is saved in `paper_data/paper.sqlite3`.
