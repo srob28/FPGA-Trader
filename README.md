@@ -365,13 +365,31 @@ trades.
 
 ### Trading Modules
 
+```mermaid
+flowchart LR
+    DD["data_decoder"] --> OB["orderbook_manager"]
+    DD --> MR["market_rebalancing"]
+    OB --> LC["liquidity_check"]
+    MR --> TS["trade_selector"]
+    LC --> TS
+    LC --> RM["risk_manager"]
+    MR --> RM
+    RM --> TS
+    TS --> PE["paper_execution"]
+    PE --> IM["inventory_manager"]
+    FC["fee_calculator"] --> PE
+    FC --> IM
+    IM --> PT["profit_tracker"]
+    OB --> PT
+```
+
 The main trading modules are located in the `paper_rtl` folder and are connected through `top.sv` (`paper_top`). Each module is responsible for a different part of the trading process, from receiving market data to tracking profits and losses.
 
 #### 1. `data_decoder.sv`
 
 The data decoder receives the information sent by the C program and separates it into individual variables. This allows each module on the FPGA to access the specific information it needs to perform its calculations.
 
-These variables include market prices, available contract quantities, trading volume, and the time remaining before market expiration. Separating this information allows multiple modules to access the market data and perform their respective calculations.
+These variables include the event type, price, quantity and side. The order book then uses them to update the bids and trading volume.
 
 #### 2. `fee_calculator.sv`
 
