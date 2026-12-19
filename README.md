@@ -212,3 +212,55 @@ By tracking both trading costs and market performance, we can evaluate whether o
 - Implemented the market rebalancing strategy.
 - Developed the fee calculator, liquidity check, risk manager, inventory manager, and profit tracker.
 ### 
+## Inputs and Outputs
+
+The project uses the Nexys board's Ethernet interface as the main input for receiving live market data from Kalshi. Unlike projects that rely on buttons and switches for user interaction, our system receives information directly from an external source. The Ethernet receive signals `phy_rmii_rxd_0`, `phy_rmii_crsdv_0`, and `phy_rmii_rxer_0` are used to receive network data, determine whether incoming data is valid, and detect receiving errors. The system also uses `clk_in1_0` as the board clock and `resetn_0` to reset the system.
+
+The main physical output of our project is the eight-digit seven-segment display on the Nexys board. The display is divided into two groups of four digits, with the current best YES bid price displayed on the left and the current best NO bid price displayed on the right. Prices are rounded to cents before being displayed. If valid market data is unavailable, the display shows dashes instead of displaying outdated prices. The `seg_an` signal controls which digit is active, while `seg_cat` controls the individual segments of each digit.
+
+The system also uses USB serial communication to transfer information between the Nexys board and the computer. Our Python interface displays the current contract prices, simulated account balance, and trading performance, allowing us to monitor the system without relying entirely on the seven-segment display.
+
+Internally, the trading system uses signals such as `yes_bid_prices`, `no_bid_prices`, `yes_bid_quantities`, `no_bid_quantities`, `yes_trade_volume`, and `no_trade_volume`. These signals provide the system with the five best bid prices and quantities for each side of the market, along with the accumulated trading volume. The `timestamp`, `time_remaining`, `market_valid`, and `quote_new` signals allow the system to determine when market data is updated, whether it is valid, and how much time remains before the market expires.
+
+The `paper_top` module receives the market information needed to make trading decisions. Its outputs include `paper_state`, `paper_price`, `holding`, `held_no`, `entry_fee`, and `unrealized`. These signals represent the current trading state, simulated purchase price, whether a position is being held, which side was purchased, the estimated transaction fee, and the unrealized profit or loss per contract.
+
+*top.sv:*
+
+```systemverilog
+module paper_top (
+    input logic clk, rst, fault, quote_new, market_valid, trade_ready,
+    input logic [1:0] kind,
+    input logic side,
+    input logic [31:0] amount,
+    input logic [25:0] time_remaining,
+    input logic [13:0] yes_bid, no_bid,
+    input logic [13:0] cash_limit,
+    input logic [31:0] yes_size, no_size,
+    output logic [3:0] paper_state,
+    output logic [13:0] paper_price,
+    output logic holding, held_no, mark_valid,
+    output logic [13:0] entry_fee,
+    output logic signed [14:0] unrealized
+);
+```
+
+The `price_display` module receives the current best YES and NO bid prices and converts them into the signals necessary to display the prices on the Nexys board. The `valid` input determines whether current market prices or dashes should be displayed.
+
+*price_display.sv:*
+
+```systemverilog
+module price_display(
+    input logic clk, reset, valid,
+    input logic [13:0] yes_bid, no_bid,
+    output logic [7:0] seg_an, seg_cat
+);
+```
+
+The physical pin assignments for the Ethernet interface, board clock, and reset are defined in `board_pins.xdc`, while the pin assignments for the seven-segment display are defined in `price_display.xdc`. These constraint files connect the hardware signals to their corresponding physical pins on the Nexys board.
+
+*price_display.xdc:*
+
+```tcl
+set_property -dict {PACKAGE_PIN J17 IOSTANDARD LVCMOS33} [get_ports {seg_an[0]}]
+set_property -dict {PACKAGE_PIN T10 IOSTANDARD LVCMOS33} [get_ports {seg_cat[0]}]
+```
