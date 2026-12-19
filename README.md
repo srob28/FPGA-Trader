@@ -31,11 +31,6 @@ Once the board is programmed and connected to the network, the system is designe
 
 ### What you need
 
-- Nexys 4 DDR board, micro-USB cable and Ethernet cable
-- Router with internet access
-- Windows PC with Git, Python 3, and Vivado/Vitis 2025.2
-- Kalshi account with an API key ID and private key (`.pem`) file
-
 ### 1. Download the project
 
 Open PowerShell and run these one at a time:
