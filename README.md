@@ -485,3 +485,14 @@ By tracking both trading costs and market performance, we can evaluate whether o
 - Configured CPU and Adjacent Hardware
 - Developed Networking System to Obtain Kalshi Data
 - Helped in developing the Parser
+
+### Timeline
+
+| Week | Work completed |
+|---|---|
+| Week 1 | Chose the project and researched Kalshi's market data |
+| Week 1-3 | Built the block design and got Ethernet working |
+| Week 4 | Connected to Kalshi and received live data |
+| Week 4 | Built the decoder, order book and trading modules |
+| Week 1-2 | Backtested the first strategy and changed to the reverse strategy |
+| Week 4 | Tested on the board and finished the dashboard and README |
