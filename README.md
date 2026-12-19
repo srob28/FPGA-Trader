@@ -205,4 +205,10 @@ Unrealized profit or loss represents how much the position has increased or decr
 Since our strategy holds contracts until expiration, the final realized profit or loss is determined by the overall paper trading system using the original purchase cost, transaction fees, and the payout received when the market settles.
 
 By tracking both trading costs and market performance, we can evaluate whether our strategy is profitable rather than simply counting how many trades were successful.
+## Team Contributions
 
+### Michael Lugo
+- Developed the SystemVerilog trading modules.
+- Implemented the market rebalancing strategy.
+- Developed the fee calculator, liquidity check, risk manager, inventory manager, and profit tracker.
+### 
