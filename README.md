@@ -5,7 +5,24 @@ For our final project, we wanted to explore how FPGAs could be used in financial
 We decided to focus on Kalshi's 15-minute Bitcoin markets. These markets have two contracts, YES and NO, which represent opposite outcomes. Our system monitors the prices and trading activity of both contracts and looks for opportunities to enter a position using a market rebalancing strategy.
 
 We used SystemVerilog for the trading logic, C for the embedded networking application, and Python for the trading dashboard and simulated account. The project uses paper trading, meaning that all trades are simulated and no real money is used.
+## Expected Behavior
 
+Once the board is programmed and connected to the network, the system is designed to:
+
+- Receive market data from Kalshi through an Ethernet connection.
+- Maintain an order book containing the five best bid prices and quantities for YES and NO.
+- Display the current best YES and NO bid prices on the Nexys seven-segment display.
+- Monitor buying activity and determine whether there is a potential trading opportunity.
+- Check liquidity, available funds, and market conditions before simulating a trade.
+- Track positions, fees, and profit or loss through a Python dashboard.
+
+## Required Hardware and Software
+
+- Nexys 4 DDR / compatible Nexys A7-100T FPGA board
+- Micro-USB data cable for programming and serial communication
+- Ethernet cable and a network with internet access and DHCP
+- Computer running Vivado, Vitis, and Python 3
+- Kalshi API credentials for receiving market data
 ## Main parts
 - **Market data client** — The MicroBlaze processor runs C code that receives live prices and trades over Ethernet.
 - **FPGA logic** — The hardware tracks YES and NO bids, measures buying activity, and decides whether to simulate a trade.
