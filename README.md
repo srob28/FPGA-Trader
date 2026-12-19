@@ -16,6 +16,11 @@ Once the board is programmed and connected to the network, the system is designe
 - Check liquidity, available funds, and market conditions before simulating a trade.
 - Track positions, fees, and profit or loss through a Python dashboard.
 
+<p align="center">
+  <img src="images/FPGA GIF.gif" width="48%" alt="FPGA board showing live YES and NO bids">
+  <img src="images/Dashboard GIF.gif" width="48%" alt="Live paper-trading dashboard">
+</p>
+
 ## Required Hardware and Software
 
 - Nexys 4 DDR / compatible Nexys A7-100T FPGA board
