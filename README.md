@@ -466,3 +466,8 @@ By tracking both trading costs and market performance, we can evaluate whether o
 - Backtested the short rebalancing strategy using historical Kalshi data from Hugging Face. 
 - Implemented the decoder and its related functions.
 - Helped in developing the Parser.
+
+#### Sean Reilly
+- Configured CPU and Adjacent Hardware
+- Developed Networking System to Obtain Kalshi Data
+- Helped in developing the Parser
