@@ -418,11 +418,9 @@ These restrictions help prevent the system from committing too much money to a s
 
 #### 7. `trade_selector.sv`
 
-The trade selector was originally responsible for combining the outputs of the market rebalancing, liquidity check, and risk manager modules.
+The trade selector combines the results of the market rebalancing, liquidity check and risk manager modules.
 
-It also checks the time remaining before market expiration and uses this information to determine whether the system should purchase YES contracts, purchase NO contracts, or skip the trade entirely.
-
-This functionality was later incorporated into the main paper execution logic, making the original standalone trade selector obsolete in our updated implementation.
+It also checks the time remaining before the market expires. It then decides whether to keep waiting, buy YES, buy NO or skip the market. `paper_execution.sv` acts on this decision.
 
 #### 8. `paper_execution.sv`
 
@@ -496,3 +494,6 @@ By tracking both trading costs and market performance, we can evaluate whether o
 | Week 4 | Built the decoder, order book and trading modules |
 | Week 1-2 | Backtested the first strategy and changed to the reverse strategy |
 | Week 4 | Tested on the board and finished the dashboard and README |
+
+### AI Disclosure
+We used ChatGPT's Astra 6.3 to help with generating TCL Terminal commands in Vivado, coding the C API call on the MicroBlaze, generating Python code for our UI, backtesting, and general debugging help. Claude Opus 5.5 was used to help format this repo
