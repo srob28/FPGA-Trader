@@ -76,5 +76,112 @@ Around minute 10, the FPGA checks 30 seconds of executed trades. If at least 100
 
 3. Enter your Kalshi production API key ID and the path to your local PEM file when prompted. Keep the private key outside the project.
 4. When the console says **Listening**, launch `market_data_client` in Vitis with device programming enabled. Look for `WS 101 verified` and changing YES and NO bids on the chart.
+### Trading Modules
+
+The main trading modules are located in the `paper_rtl` folder and are connected through `top.sv` (`paper_top`). Each module is responsible for a different part of the trading process, from receiving market data to tracking profits and losses.
+
+#### 1. C Data Extraction and Parsing
+
+Our C program collects live market data from Kalshi, including contract prices, the number of contracts available, and recent buying and selling activity. It then organizes this information into a format that can be sent to and understood by the FPGA.
+
+By handling the extraction and parsing of market data in software, we allow the SystemVerilog modules to focus on performing trading calculations and making decisions rather than processing the original market data format.
+
+#### 2. `data_decoder.sv`
+
+The data decoder receives the information sent by the C program and separates it into individual variables. This allows each module on the FPGA to access the specific information it needs to perform its calculations.
+
+These variables include market prices, available contract quantities, trading volume, and the time remaining before market expiration. Separating this information allows multiple modules to access the market data and perform their respective calculations.
+
+#### 3. `fee_calculator.sv`
+
+Whenever we purchase contracts, there may be a transaction fee, so this module calculates the estimated trading fee so that we can accurately determine our profits and losses and remain within our spending limit.
+
+We use predefined price ranges to determine whether the estimated fee is zero, one, or two cents per contract, which simplifies the calculations on the FPGA. Without accounting for these fees, the strategy could appear more profitable than it actually is.
+
+The RTL calculates an estimated fee for a single contract, while the software handles the fee calculation for the full simulated order quantity. This allows us to simplify the hardware calculations while still accounting for the cost of purchasing multiple contracts.
+
+#### 4. `market_rebalancing.sv`
+
+This is the main decision-making module of our trading strategy. It analyzes buying activity over a 30-second window to determine whether buyers are strongly favoring one side of the market.
+
+If at least 100 contracts have been traded and at least 65% of the buying activity favors one side, our algorithm considers purchasing contracts on the opposite side. The idea is that high demand may cause one side to become overpriced, creating a trading opportunity on the opposite side.
+
+The module accumulates YES and NO trading volume separately throughout the observation window. Once the observation window ends, it determines whether the minimum trading volume and buying pressure requirements have been met.
+
+To avoid division in hardware, we determine whether either side has reached the 65% threshold using integer multiplication and comparison.
+
+```systemverilog
+wire yes_dominant = yf*52'd7 >= nf*52'd13;
+wire no_dominant  = nf*52'd7 >= yf*52'd13;
+```
+
+The result is then used by the remaining trading modules to determine whether a purchase should be made.
+
+#### 5. `liquidity_check.sv`
+
+This module checks whether a trade can be executed based on current market conditions. It ensures that contracts are available, prices are valid, and the difference between the buying and selling prices is not too large. This helps us avoid trades under unfavorable market conditions.
+
+Since YES and NO are complementary contracts, their combined value is $1. This allows us to calculate the asking price of one side using the bid price of the opposite side.
+
+```systemverilog
+assign yes_ask = 14'd10000 - no_bid;
+assign no_ask  = 14'd10000 - yes_bid;
+```
+
+Prices are represented in units of $0.0001, meaning that 10,000 represents $1. Using integer values allows us to perform price calculations without floating-point arithmetic on the FPGA.
+
+The module also verifies that the difference between the bid and ask prices is positive and no greater than two cents. Additionally, at least one contract must be available at each best bid.
+
+Even if the market rebalancing module identifies a potential trading opportunity, the system should not proceed if the liquidity requirements are not met.
+
+#### 6. `risk_manager.sv`
+
+The risk manager helps ensure that our system operates within the financial restrictions we placed. It prevents the system from entering another position while it already holds one and checks whether the asking price of a contract is within an acceptable range.
+
+Our updated paper trading strategy uses a $1,000 starting account, with a maximum spending limit of $10 per entry, including transaction fees. The overall paper trading system checks the available funds and determines how many contracts can be purchased without exceeding this limit.
+
+These restrictions help prevent the system from committing too much money to a single trading opportunity or repeatedly entering the same market.
+
+#### 7. `trade_selector.sv`
+
+The trade selector was originally responsible for combining the outputs of the market rebalancing, liquidity check, and risk manager modules.
+
+It also checks the time remaining before market expiration and uses this information to determine whether the system should purchase YES contracts, purchase NO contracts, or skip the trade entirely.
+
+This functionality was later incorporated into the main paper execution logic, making the original standalone trade selector obsolete in our updated implementation.
+
+#### 8. `paper_execution.sv`
+
+Rather than spending actual money, we simulate purchasing contracts using market data. Once a simulated purchase is completed, we hold the contracts until the market settles. This allows us to evaluate the performance of our trading system without taking on any real financial risk.
+
+Instead of assuming that every trading signal immediately results in a successful purchase, we use a finite state machine to simulate the execution process.
+
+The module simulates a 100 ms routing delay between identifying a trading opportunity and attempting to purchase the contracts. During this time, market conditions may change, meaning that the price and quantity originally available may no longer be available when the trade is executed.
+
+We allow the contract price to move against us by up to one cent. After the simulated routing delay, the module checks the updated market price, available contract quantity, and funding conditions before recording a successful purchase.
+
+If the necessary requirements are not met, the trade is skipped. The module uses separate rejection codes for timing, liquidity, buying pressure, risk, and funding failures.
+
+The 100 ms routing delay is a simulation parameter rather than a measurement of the actual latency of our FPGA.
+
+#### 9. `inventory_manager.sv`
+
+The inventory manager keeps track of the system's current position and whether YES or NO contracts were purchased. This information allows the system to keep track of its current position and prevent additional entries into the same market.
+
+Once a simulated purchase is completed, the RTL records the side purchased, the entry fee, and the total entry cost per contract. This information is used by the profit tracker to determine whether the current position has increased or decreased in value.
+
+The overall paper trading system also keeps track of the number of contracts purchased so that the correct payout can be calculated when the market settles.
+
+#### 10. `profit_tracker.sv`
+
+The profit tracker helps determine how much money our trading system makes or loses. It accounts for the cost of purchasing contracts and the associated transaction fees.
+
+While a position is still open, the module compares the current bid price with the total entry cost per contract to calculate unrealized profit or loss. This calculation is performed when valid market data and sufficient market depth are available.
+
+Unrealized profit or loss represents how much the position has increased or decreased in value before the market has settled.
+
+Since our strategy holds contracts until expiration, the final realized profit or loss is determined by the overall paper trading system using the original purchase cost, transaction fees, and the payout received when the market settles.
+
+By tracking both trading costs and market performance, we can evaluate whether our strategy is profitable rather than simply counting how many trades were successful.
 
 Press **Q** in PowerShell to stop. The simulated account is saved in `paper_data/paper.sqlite3`.
