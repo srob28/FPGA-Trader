@@ -1,0 +1,99 @@
+{
+   "ActiveEmotionalView":"Default View",
+   "Default View_ScaleFactor":"1.16629",
+   "Default View_TopLeft":"1851,-458",
+   "ExpandedHierarchyInLayout":"",
+   "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:21.0
+#  -string -flagsOSRD
+preplace port usb_uart -pg 1 -lvl 7 -x 2530 -y -470 -defaultsOSRD
+preplace port MDIO_0 -pg 1 -lvl 7 -x 2530 -y -270 -defaultsOSRD
+preplace port DDR2_0 -pg 1 -lvl 7 -x 2530 -y -840 -defaultsOSRD
+preplace port port-id_clk_in1_0 -pg 1 -lvl 0 -x 0 -y -130 -defaultsOSRD
+preplace port port-id_resetn_0 -pg 1 -lvl 0 -x 0 -y -160 -defaultsOSRD
+preplace port port-id_phy_rmii_crsdv_0 -pg 1 -lvl 0 -x 0 -y -600 -defaultsOSRD
+preplace port port-id_phy_rmii_txen_0 -pg 1 -lvl 7 -x 2530 -y -570 -defaultsOSRD
+preplace port port-id_phy_rmii_rxer_0 -pg 1 -lvl 0 -x 0 -y -570 -defaultsOSRD
+preplace port port-id_phy_rst_n_0 -pg 1 -lvl 7 -x 2530 -y -430 -defaultsOSRD
+preplace port port-id_eth_ref_clk -pg 1 -lvl 7 -x 2530 -y 210 -defaultsOSRD
+preplace portBus phy_rmii_rxd_0 -pg 1 -lvl 0 -x 0 -y -540 -defaultsOSRD
+preplace portBus phy_rmii_txd_0 -pg 1 -lvl 7 -x 2530 -y -540 -defaultsOSRD
+preplace inst microblaze_0 -pg 1 -lvl 2 -x 620 -y 120 -defaultsOSRD
+preplace inst microblaze_0_local_memory -pg 1 -lvl 3 -x 1240 -y -300 -defaultsOSRD
+preplace inst microblaze_0_axi_periph -pg 1 -lvl 4 -x 1650 -y -90 -defaultsOSRD
+preplace inst microblaze_0_axi_intc -pg 1 -lvl 5 -x 2000 -y -280 -defaultsOSRD
+preplace inst microblaze_0_xlconcat -pg 1 -lvl 4 -x 1650 -y 80 -defaultsOSRD
+preplace inst mdm_1 -pg 1 -lvl 2 -x 620 -y 450 -defaultsOSRD
+preplace inst clk_wiz_1 -pg 1 -lvl 2 -x 620 -y 300 -defaultsOSRD
+preplace inst rst_clk_wiz_1_100M -pg 1 -lvl 3 -x 1240 -y -110 -defaultsOSRD
+preplace inst axi_uartlite_0 -pg 1 -lvl 2 -x 620 -y -50 -defaultsOSRD
+preplace inst axi_ethernetlite_0 -pg 1 -lvl 2 -x 620 -y -310 -defaultsOSRD
+preplace inst rmii_phy_if_0 -pg 1 -lvl 3 -x 1240 -y -630 -defaultsOSRD
+preplace inst xlconstant_0 -pg 1 -lvl 2 -x 620 -y -660 -defaultsOSRD
+preplace inst xlconstant_1 -pg 1 -lvl 2 -x 620 -y -560 -defaultsOSRD
+preplace inst mig_7series_0 -pg 1 -lvl 2 -x 620 -y -800 -defaultsOSRD
+preplace inst rst_mig_7series_0_81M -pg 1 -lvl 3 -x 1240 -y -1020 -defaultsOSRD
+preplace inst axi_timer_0 -pg 1 -lvl 1 -x 170 -y -800 -defaultsOSRD
+preplace inst quote_rx_0 -pg 1 -lvl 6 -x 2340 -y 0 -defaultsOSRD
+preplace inst axi_gpio_quotes -pg 1 -lvl 5 -x 2000 -y -20 -defaultsOSRD
+preplace netloc axi_ethernetlite_0_ip2intc_irpt 1 2 2 880J 60 1440
+preplace netloc axi_ethernetlite_0_phy_rst_n 1 2 5 920J -420 NJ -420 NJ -420 NJ -420 2510
+preplace netloc axi_ethernetlite_0_phy_tx_data 1 2 1 910 -630n
+preplace netloc axi_ethernetlite_0_phy_tx_en 1 2 1 900 -670n
+preplace netloc axi_timer_0_interrupt 1 1 3 310J -950 990J -890 1470
+preplace netloc axi_uartlite_0_interrupt 1 2 2 860J 40 1450
+preplace netloc clk_in1_0_1 1 0 2 N -130 290
+preplace netloc clk_wiz_1_clk_out2 1 2 1 980 -610n
+preplace netloc clk_wiz_1_clk_out3 1 2 5 1060 210 NJ 210 NJ 210 NJ 210 N
+preplace netloc clk_wiz_1_clk_out4 1 1 2 370 -970 850
+preplace netloc clk_wiz_1_locked 1 1 2 390 -960 930
+preplace netloc mdm_1_debug_sys_rst 1 2 1 1050 -90n
+preplace netloc microblaze_0_Clk 1 0 6 40 -310 310 530 1040 10 1450 -200 1860 70 2160
+preplace netloc microblaze_0_intr 1 4 1 1820 -270n
+preplace netloc mig_7series_0_mmcm_locked 1 2 1 900 -980n
+preplace netloc mig_7series_0_ui_clk 1 2 2 1000 -780 1510
+preplace netloc mig_7series_0_ui_clk_sync_rst 1 2 1 870 -1040n
+preplace netloc phy_rmii_crsdv_0_1 1 0 3 NJ -600 310 -490 880J
+preplace netloc phy_rmii_rxd_0_1 1 0 3 NJ -540 290 -500 890J
+preplace netloc phy_rmii_rxer_0_1 1 0 3 20J -930 290 -980 890J
+preplace netloc resetn_0_1 1 0 3 N -160 300 -130 N
+preplace netloc rmii_phy_if_0_mac_mii_crs 1 2 2 N -390 1460
+preplace netloc rmii_phy_if_0_mac_mii_rxc 1 2 2 950 -410 1450
+preplace netloc rmii_phy_if_0_mac_mii_rxd 1 2 2 950 -220 1440
+preplace netloc rmii_phy_if_0_mac_mii_rxdv 1 2 2 970 -400 1430
+preplace netloc rmii_phy_if_0_mac_mii_rxer 1 2 2 940 -430 1410
+preplace netloc rmii_phy_if_0_mac_mii_txc 1 2 2 920 -10 1420
+preplace netloc rmii_phy_if_0_phy_rmii_txd 1 3 4 NJ -540 NJ -540 NJ -540 N
+preplace netloc rmii_phy_if_0_phy_rmii_txen 1 3 4 NJ -560 NJ -560 NJ -560 2510
+preplace netloc rst_clk_wiz_1_100M_bus_struct_reset 1 2 2 1070 0 1410
+preplace netloc rst_clk_wiz_1_100M_mb_reset 1 1 4 330 540 1070J 30 1460 -230 NJ
+preplace netloc rst_clk_wiz_1_100M_peripheral_aresetn 1 0 6 50 -910 320 -900 940 -450 1490J -290 1840J 80 2170
+preplace netloc rst_mig_7series_0_81M_peripheral_aresetn 1 1 3 350 -940 980J -900 1410
+preplace netloc xlconstant_0_dout 1 0 3 30 -920 320 -930 860
+preplace netloc xlconstant_1_dout 1 2 1 870 -690n
+preplace netloc axi_gpio_quotes_gpio_io_o 1 5 1 2150 -30n
+preplace netloc quote_rx_0_status_out 1 5 2 2140 -160 2510
+preplace netloc axi_ethernetlite_0_MDIO 1 2 5 NJ -210 NJ -210 1850J -170 NJ -170 2510
+preplace netloc axi_uartlite_0_UART 1 2 5 960J -440 NJ -440 NJ -440 NJ -440 2510
+preplace netloc microblaze_0_M_AXI_DC 1 2 2 1010 20 1480J
+preplace netloc microblaze_0_M_AXI_IC 1 2 2 1030 50 1520J
+preplace netloc microblaze_0_axi_dp 1 2 2 1020 70 1500J
+preplace netloc microblaze_0_axi_periph_M01_AXI 1 1 4 360 -920 NJ -920 NJ -920 1780
+preplace netloc microblaze_0_axi_periph_M02_AXI 1 1 4 380 -910 NJ -910 NJ -910 1800
+preplace netloc microblaze_0_axi_periph_M03_AXI 1 1 4 330 -1140 NJ -1140 NJ -1140 1790
+preplace netloc microblaze_0_axi_periph_M04_AXI 1 0 5 40 -1130 NJ -1130 NJ -1130 NJ -1130 1810
+preplace netloc microblaze_0_debug 1 1 2 350 520 850
+preplace netloc microblaze_0_dlmb_1 1 2 1 990 -330n
+preplace netloc microblaze_0_ilmb_1 1 2 1 1000 -310n
+preplace netloc microblaze_0_intc_axi 1 4 1 1830 -330n
+preplace netloc microblaze_0_interrupt 1 1 5 340 -1120 NJ -1120 NJ -1120 NJ -1120 2140
+preplace netloc mig_7series_0_DDR2 1 2 5 NJ -840 NJ -840 NJ -840 NJ -840 N
+preplace netloc microblaze_0_axi_periph_M05_AXI 1 4 1 N -40
+levelinfo -pg 1 0 170 620 1240 1650 2000 2340 2530
+pagesize -pg 1 -db -bbox -sgen -250 -1150 2700 550
+"
+}
+{
+   "da_axi4_cnt":"7",
+   "da_board_cnt":"2",
+   "da_mb_cnt":"1"
+}

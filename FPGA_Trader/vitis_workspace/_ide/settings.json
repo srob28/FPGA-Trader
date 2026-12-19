@@ -1,0 +1,7 @@
+{
+  "vitis.build.application –PlatformBuildDependency": "always",
+  "clangd.fallbackFlags": [],
+  "vitis.software.repositories": [
+    "C:\\Users\\Seanr\\Downloads\\FPGATrader\\FPGA_Trader\\sw_repo"
+  ]
+}
