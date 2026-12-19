@@ -42,6 +42,19 @@ Once the board is programmed and connected to the network, the system is designe
 - **Python dashboard** — Your PC displays both bids, records simulated trades, and tracks profit or loss as markets settle.
 
 
+### System Block Diagram
+
+```mermaid
+flowchart LR
+    A["Kalshi live data"] -->|Ethernet| B["MicroBlaze C program"]
+    B -->|GPIO| C["Decoder"]
+    C --> D["Order book"]
+    D --> E["Trading logic"]
+    D --> F["Seven-segment display"]
+    E -->|"Status over GPIO"| B
+    B <-->|USB| G["Python dashboard"]
+```
+
 
 ## How to Run the Project in Vivado and on the Nexys Board
 
