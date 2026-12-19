@@ -438,6 +438,15 @@ If the necessary requirements are not met, the trade is skipped. The module uses
 
 The 100 ms routing delay is a simulation parameter rather than a measurement of the actual latency of our FPGA.
 
+| State | Meaning | What happens next |
+|---|---|---|
+| `WAITING` | Waiting for an order book snapshot and the trade feed | Arms, or skips if it started too late or has no cash |
+| `ARMED` | Measuring buying activity | Decides at minute ten |
+| `WAIT_YES` / `WAIT_NO` | Signal found, simulating the 100 ms delay | Fills, misses, or skips if there is not enough cash |
+| `FILLED_YES` / `FILLED_NO` | Simulated purchase made | Holds until the market settles |
+| `MISSED` | Price, size or timing check failed after the delay | Waits for the next market |
+| Skip codes | A timing, book, volume, price or cash check failed | Waits for the next market |
+
 #### 9. `inventory_manager.sv`
 
 The inventory manager keeps track of the system's current position and whether YES or NO contracts were purchased. This information allows the system to keep track of its current position and prevent additional entries into the same market.
