@@ -497,15 +497,66 @@ By tracking both trading costs and market performance, we can evaluate whether o
 - Developed Networking System to Obtain Kalshi Data
 - Helped in developing the Parser
 
+### Difficulties and Solutions
+
+#### Getting live data from Kalshi
+
+Our first version used regular HTTPS requests. The board connected to Kalshi,
+asked for the current prices, received one response, and closed the connection.
+This worked for a single snapshot, but it was a poor fit for live trading because
+every update needed a new request.
+
+We first tried to improve it by keeping the connection open and requesting prices
+repeatedly. We also had to handle Kalshi's rate limits, so we added longer waits
+after failed or limited requests. Even then, we were only getting snapshots and
+could miss changes between requests.
+
+We solved this by switching to a WebSocket. The board now subscribes once, and
+Kalshi sends new data as it becomes available. We receive order book updates
+every 100 ms and trades in real time. We kept the longer waits for when the board
+needs to reconnect.
+
+#### Finding a strategy
+
+It was difficult to find a strategy that made sense and could also run on an
+FPGA. We first tested a short rebalancing strategy in Python. It made a profit in
+our backtest, but it depended on checking the market at exact times. Changing
+those times changed which trades and prices it saw, so we could not be confident
+in the results.
+
+We changed to a simpler strategy that makes one decision per market. It measures
+30 seconds of buying before minute ten and considers the side opposite the heavy
+buying. This only needs counters, comparisons and a small state machine, so it
+fits well in hardware. We still need many more simulated trades to know whether
+it is profitable.
+
+#### Designing the parser state machine
+
+The parser receives a message one byte at a time, so it has to remember which
+field it is in and how many bytes are left. Being off by one byte would make every
+value after it wrong. The message types also have different layouts, and a
+snapshot can contain many price levels.
+
+During testing, the board connected to Kalshi, but the FPGA rejected the first
+messages. The single fault signal did not tell us whether the problem was in the
+FIFO, parser or order book. We added messages showing the event type, the number
+of bytes sent and the FPGA status when it failed.
+
+Our original parser read JSON text, which meant tracking quotes, brackets and decimal
+numbers. For live data, we added a decoder for Kalshi's binary format, where each
+field has a fixed size. Its state machine counts bytes to find each price,
+quantity and side. It reports a fault if a message is invalid or ends early, and
+the FIFO holds new data while the order book is busy.
+
 ### Timeline
 
 | Week | Work completed |
 |---|---|
 | Week 1 | Chose the project and researched Kalshi's market data |
+| Week 1-2 | Backtested the first strategy and changed to the reverse strategy |
 | Week 1-3 | Built the block design and got Ethernet working |
 | Week 4 | Connected to Kalshi and received live data |
 | Week 4 | Built the decoder, order book and trading modules |
-| Week 1-2 | Backtested the first strategy and changed to the reverse strategy |
 | Week 4 | Tested on the board and finished the dashboard and README |
 
 ### AI Disclosure
