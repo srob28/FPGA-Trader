@@ -367,19 +367,13 @@ trades.
 
 The main trading modules are located in the `paper_rtl` folder and are connected through `top.sv` (`paper_top`). Each module is responsible for a different part of the trading process, from receiving market data to tracking profits and losses.
 
-#### 1. C Data Extraction and Parsing
-
-Our C program collects live market data from Kalshi, including contract prices, the number of contracts available, and recent buying and selling activity. It then organizes this information into a format that can be sent to and understood by the FPGA.
-
-By handling the extraction and parsing of market data in software, we allow the SystemVerilog modules to focus on performing trading calculations and making decisions rather than processing the original market data format.
-
-#### 2. `data_decoder.sv`
+#### 1. `data_decoder.sv`
 
 The data decoder receives the information sent by the C program and separates it into individual variables. This allows each module on the FPGA to access the specific information it needs to perform its calculations.
 
 These variables include market prices, available contract quantities, trading volume, and the time remaining before market expiration. Separating this information allows multiple modules to access the market data and perform their respective calculations.
 
-#### 3. `fee_calculator.sv`
+#### 2. `fee_calculator.sv`
 
 Whenever we purchase contracts, there may be a transaction fee, so this module calculates the estimated trading fee so that we can accurately determine our profits and losses and remain within our spending limit.
 
@@ -387,7 +381,7 @@ We use predefined price ranges to determine whether the estimated fee is zero, o
 
 The RTL calculates an estimated fee for a single contract, while the software handles the fee calculation for the full simulated order quantity. This allows us to simplify the hardware calculations while still accounting for the cost of purchasing multiple contracts.
 
-#### 4. `market_rebalancing.sv`
+#### 3. `market_rebalancing.sv`
 
 This is the main decision-making module of our trading strategy. It analyzes buying activity over a 30-second window to determine whether buyers are strongly favoring one side of the market.
 
@@ -404,7 +398,7 @@ wire no_dominant  = nf*52'd7 >= yf*52'd13;
 
 The result is then used by the remaining trading modules to determine whether a purchase should be made.
 
-#### 5. `liquidity_check.sv`
+#### 4. `liquidity_check.sv`
 
 This module checks whether a trade can be executed based on current market conditions. It ensures that contracts are available, prices are valid, and the difference between the buying and selling prices is not too large. This helps us avoid trades under unfavorable market conditions.
 
@@ -421,7 +415,7 @@ The module also verifies that the difference between the bid and ask prices is p
 
 Even if the market rebalancing module identifies a potential trading opportunity, the system should not proceed if the liquidity requirements are not met.
 
-#### 6. `risk_manager.sv`
+#### 5. `risk_manager.sv`
 
 The risk manager helps ensure that our system operates within the financial restrictions we placed. It prevents the system from entering another position while it already holds one and checks whether the asking price of a contract is within an acceptable range.
 
@@ -429,13 +423,13 @@ Our updated paper trading strategy uses a $1,000 starting account, with a maximu
 
 These restrictions help prevent the system from committing too much money to a single trading opportunity or repeatedly entering the same market.
 
-#### 7. `trade_selector.sv`
+#### 6. `trade_selector.sv`
 
 The trade selector combines the results of the market rebalancing, liquidity check and risk manager modules.
 
 It also checks the time remaining before the market expires. It then decides whether to keep waiting, buy YES, buy NO or skip the market. `paper_execution.sv` acts on this decision.
 
-#### 8. `paper_execution.sv`
+#### 7. `paper_execution.sv`
 
 Rather than spending actual money, we simulate purchasing contracts using market data. Once a simulated purchase is completed, we hold the contracts until the market settles. This allows us to evaluate the performance of our trading system without taking on any real financial risk.
 
@@ -458,7 +452,7 @@ The 100 ms routing delay is a simulation parameter rather than a measurement of 
 | `MISSED` | Price, size or timing check failed after the delay | Waits for the next market |
 | Skip codes | A timing, book, volume, price or cash check failed | Waits for the next market |
 
-#### 9. `inventory_manager.sv`
+#### 8. `inventory_manager.sv`
 
 The inventory manager keeps track of the system's current position and whether YES or NO contracts were purchased. This information allows the system to keep track of its current position and prevent additional entries into the same market.
 
@@ -466,7 +460,7 @@ Once a simulated purchase is completed, the RTL records the side purchased, the 
 
 The overall paper trading system also keeps track of the number of contracts purchased so that the correct payout can be calculated when the market settles.
 
-#### 10. `profit_tracker.sv`
+#### 9. `profit_tracker.sv`
 
 The profit tracker helps determine how much money our trading system makes or loses. It accounts for the cost of purchasing contracts and the associated transaction fees.
 
