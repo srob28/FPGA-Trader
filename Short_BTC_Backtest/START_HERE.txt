@@ -1,0 +1,64 @@
+SHORT REBALANCING  |  KXBTC15M  |  25 OCTOBER 2026 UTC
+Extract the ZIP. Open Short_BTC in VS Code, then run in PowerShell with Python 3.11 or 3.12
+    py -m pip install -r requirements.txt
+    py desktop.py
+Or double-click Run_Desktop.bat after installation. In Jupyter or VS Code select the
+same Python kernel and run Short_BTC.ipynb. No API key, external spot prices or live orders.
+Run py verify.py for checks. Run py replay.py to regenerate baseline results.
+
+One strategy
+A short YES position is simulated by buying NO. Sell NO to reduce exposure.
+KXBTC15M has one binary market per interval. An earlier sports-style strategy required
+separate mutually exclusive contracts. Combining both sides of this one book cost
+at least $1.001 per $1 payout before fees on the observed two-sided quotes.
+The directional rule below is an explicit modeling choice. It has no guaranteed spread.
+
+Every 15 seconds beginning at 30 seconds, compute normalized NO pressure from
+(1) the summed resting bids on the nearest three levels of each side and
+(2) taker volume on each side during the prior 30 seconds. Each component is
+(NO minus YES) divided by total size. Score = 100 times their average.
+At 20 or more, target half the cap. At 40 or more, target the full cap.
+Increases require recent trades and a spread no wider than 2 cents.
+Below 10 reduce to at most half. At zero or below flatten. Otherwise hold.
+Orders cover only the difference between the position and target. Unfilled size
+is reconsidered at the next decision. During the last 30 seconds request zero
+on regular decisions and every five seconds. Residual NO pays $1 if NO wins.
+No settlement results enter the decision rule. The chart's requested line records
+order targets only. The position line ends just before settlement.
+
+Execution and accounting
+NO ask equals one dollar minus YES bid. At arrival, walk up to five levels on
+the appropriate side, capped at the decision price plus 1 cent adverse movement.
+Ignore stale (>2 s since BBO change), crossed, locked, missing or mismatched books.
+Whole contracts only. Use up to 10% of displayed quantity per level. To limit
+repeated reuse, subtract all prior modeled fills on the same side at that price
+during the interval, even after replenishment. This can understate fills.
+Taker fees are modeled at 0.07 times quantity times p times (1-p), rounded up to
+cents per price level. Actual exchange billing, impact and competing orders may
+differ. Each interval resets its cash to $1,000. Sales replenish available cash.
+Cumulative P&L adds separate interval results with no bankruptcy rule or compounding.
+Drawdown uses completed intervals only. Thousands of fills are simulated against
+a single day. No independent test period or live performance is implied.
+
+Input ranges (integers)
+Cap 1–100000, lag 0/25/100/250/500 ms, step and trade window 1–300 s,
+threshold 1–99, depth 1–100%, price tolerance 0–20 cents, flatten 0–300 s,
+budget 1–1000000 USD. The full-cap trigger is unreachable above threshold 50.
+baseline/stats.csv and markets.csv show the default run and results by interval.
+orders.csv shows each attempted change. fills.csv records each matched price level.
+sweep.csv compares six caps and five delays for the same strategy.
+coverage.csv documents per-ticker counts, BBO agreement and outcome source.
+95 outcomes came from settlements and one midnight outcome from markets.
+
+Source and reproducibility
+Kalshi Eye, Kalshi order book sample, CC BY-NC 4.0, noncommercial use with credit.
+https://huggingface.co/datasets/KalshiEye/kalshi-order-book-sample
+https://creativecommons.org/licenses/by-nc/4.0/
+The included market.npz and coverage.csv are transformed data. The five original
+Parquets are listed in SHA256SUMS. Rebuilding is optional. To download original
+files into data/ and verify their hashes, run py download.py with internet access.
+Then run py prepare.py and py replay.py. Everything except acquisition works offline.
+prepare.py rebuilds raw YES/NO bids using snapshots and signed size updates in
+hundredths. It stores five levels per side at every second and supported delay,
+checks best prices and sizes against BBO, and stores cumulative trade flow by
+taker side. Historical receipt times govern inclusion. No interpolation.

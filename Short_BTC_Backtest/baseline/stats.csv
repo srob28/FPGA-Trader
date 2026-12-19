@@ -1,0 +1,2 @@
+cap,lag,step,window,threshold,depth,slip,flatten,budget,markets,active,wins,losses,win_pct,orders,partial,missed,peak,exposed,gross,fees,net,drawdown
+1000,25,15,30,20,10,1,30,1000,96,96,23,73,23.96,1955,1069,59,1000,26,-2067.653,4559.59,-6627.243,6627.243
