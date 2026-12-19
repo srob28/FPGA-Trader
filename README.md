@@ -244,6 +244,10 @@ decodes the market data and makes the trading decisions.
 We built the hardware platform in Vivado's block design tool. The MicroBlaze runs
 at 100 MHz and connects to the other blocks through an AXI SmartConnect.
 
+<p align="center">
+  <img src="images/Hardware%20Diagram.jpeg" width="90%" alt="Hardware block diagram of the FPGA Trader system">
+</p>
+
 | Block | Role |
 |---|---|
 | MicroBlaze | Runs the C program, with 16 KB instruction and data caches |
