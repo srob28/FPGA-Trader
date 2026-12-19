@@ -211,7 +211,11 @@ By tracking both trading costs and market performance, we can evaluate whether o
 - Developed the SystemVerilog trading modules.
 - Implemented the market rebalancing strategy.
 - Developed the fee calculator, liquidity check, risk manager, inventory manager, and profit tracker.
-### 
+### Adi Vaghasiya
+- Backtested the short rebalancing strategy using historical Kalshi data from Hugging Face. 
+- Implemented the decoder and its related functions.
+- Helped in developing the Parser.
+###
 ## Inputs and Outputs
 
 The project uses the Nexys board's Ethernet interface as the main input for receiving live market data from Kalshi. Unlike projects that rely on buttons and switches for user interaction, our system receives information directly from an external source. The Ethernet receive signals `phy_rmii_rxd_0`, `phy_rmii_crsdv_0`, and `phy_rmii_rxer_0` are used to receive network data, determine whether incoming data is valid, and detect receiving errors. The system also uses `clk_in1_0` as the board clock and `resetn_0` to reset the system.
