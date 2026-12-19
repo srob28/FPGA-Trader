@@ -27,14 +27,115 @@ Once the board is programmed and connected to the network, the system is designe
 - **Market data client** — The MicroBlaze processor runs C code that receives live prices and trades over Ethernet.
 - **FPGA logic** — The hardware tracks YES and NO bids, measures buying activity, and decides whether to simulate a trade.
 - **Python dashboard** — Your PC displays both bids, records simulated trades, and tracks profit or loss as markets settle.
-## Download and try the dashboard
-1. Download the FPGA Trader ZIP and choose **Extract All**. Keep `FPGA_Trader` and `stream_check` together.
-2. Install Python 3 with Tkinter. Open PowerShell in the extracted folder that contains both folders.
-3. Run the command below. A chart labeled **DEMO** will open with simulated prices. No board or API key is needed.
+## How to Run the Project
+
+### What you need
+
+- Nexys 4 DDR board, micro-USB cable and Ethernet cable
+- Router with internet access
+- Windows PC with Git, Python 3, and Vivado/Vitis 2025.2
+- Kalshi account with an API key ID and private key (`.pem`) file
+
+### 1. Download the project
+
+Open PowerShell and run these one at a time:
+
+```powershell
+git clone https://github.com/srob28/FPGA-Trader.git C:\FPGATrader
+```
+
+```powershell
+cd C:\FPGATrader
+```
+
+### 2. Install the Python packages
+
+```powershell
+python -m pip install pyserial cryptography
+```
+
+### 3. Preview the dashboard (optional, no board needed)
+
+```powershell
+python .\FPGA_Trader\vitis_workspace\market_data_client\src\paper_plot.py --demo
+```
+
+This opens the dashboard with made-up prices. It does not use the FPGA or run
+the strategy.
+
+### 4. Prepare the files
+
+Download and extract Mbed TLS, which the board uses for its secure connection:
+
+```powershell
+mkdir FPGA_Trader\third_party
+```
+
+```powershell
+curl.exe -L -o mbedtls.tar.bz2 https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2
+```
+
+```powershell
+tar.exe -xf mbedtls.tar.bz2 -C FPGA_Trader\third_party
+```
+
+Some project files contain folder paths from the original computer. Paste this
+whole block to change them to your folder:
+
+```powershell
+$old = 'C:\Users\Seanr\Downloads\FPGATrader'
+$new = (Get-Location).Path
+Get-ChildItem .\FPGA_Trader -Recurse -File -Include *.json,*.yaml,*.xpr | ForEach-Object {
+  $text = [IO.File]::ReadAllText($_.FullName)
+  $fixed = $text.Replace($old.Replace('\','\\'), $new.Replace('\','\\')).Replace($old.Replace('\','/'), $new.Replace('\','/')).Replace($old, $new)
+  if ($fixed -ne $text) { [IO.File]::WriteAllText($_.FullName, $fixed) }
+}
+```
+
+### 5. Build the program in Vitis
+
+The FPGA bitstream is already included, so you do not need to build the hardware
+in Vivado.
+
+1. Open Vitis 2025.2 and choose **Open Workspace**.
+2. Select `C:\FPGATrader\FPGA_Trader\vitis_workspace`. If Vitis asks to update
+   the workspace, click **Update**.
+3. In the **Flow** panel, select `market_data_platform` and click **Build**.
+4. Select `market_data_client` and click **Build**.
+
+### 6. Connect the board
+
+1. Connect the board to the PC with the micro-USB cable.
+2. Connect the board to the router with the Ethernet cable.
+3. Turn the board on.
+4. Open Windows Device Manager and look under **Ports (COM & LPT)**. If the board
+   is not on `COM3`, change `COM3` in
+   `FPGA_Trader\vitis_workspace\market_data_client\src\Watch-WS.py`.
+5. Close any serial terminal using that port.
+
+### 7. Run it
+
+1. In PowerShell, start the PC program from `C:\FPGATrader`:
 
    ```powershell
-   python .\FPGA_Trader\vitis_workspace\market_data_client\src\paper_plot.py --demo
+   python .\FPGA_Trader\vitis_workspace\market_data_client\src\Watch-WS.py
    ```
+
+2. Enter your Kalshi API key ID and the path to your `.pem` file. Keep the key
+   file outside the project folder.
+3. Wait for `Listening on COM3`.
+4. In Vitis, select `market_data_client` and click **Run**. This programs the
+   FPGA and starts the program.
+
+### What you should see
+
+- PowerShell prints `WS 101 verified` once the board connects to Kalshi.
+- The seven-segment display shows the best YES and NO bids. Dashes mean there is
+  no valid data yet.
+- The dashboard shows live prices, the time remaining and the simulated account.
+- The strategy makes one decision around minute ten. It may skip the market.
+
+Press **Q** in PowerShell to stop. All trades are simulated.
 
 ## From Python backtesting to the reverse strategy
 ### Short rebalancing in Python
